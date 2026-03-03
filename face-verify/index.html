@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face Verify — Identity Check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --surface: #161922;
+      --surface-elevated: #1e222d;
+      --border: #2a2f3d;
+      --text: #e8eaed;
+      --text-muted: #8b91a0;
+      --accent: #00d4aa;
+      --accent-dim: rgba(0, 212, 170, 0.15);
+      --danger: #ff6b6b;
+      --danger-dim: rgba(255, 107, 107, 0.15);
+      --success: #00d4aa;
+      --success-dim: rgba(0, 212, 170, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .steps { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: rgba(42, 47, 61, 0.8);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface-elevated);
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .upload-zone input {
+      display: none;
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 0.75rem;
+      background: var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .upload-zone p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .preview-box {
+      aspect-ratio: 1;
+      max-height: 220px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .preview-box img,
+    .preview-box video,
+    .preview-box canvas {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .camera-placeholder,
+    .camera-denied {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .camera-denied {
+      background: var(--danger-dim);
+      border: 1px solid rgba(255, 107, 107, 0.3);
+      border-radius: 8px;
+    }
+
+    .camera-denied-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.8;
+    }
+
+    .camera-denied-title {
+      font-weight: 600;
+      color: var(--danger);
+      font-size: 0.95rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .camera-denied-desc {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+      max-width: 200px;
+      line-height: 1.4;
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.65rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .result-section {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      border-radius: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .result-section.visible {
+      display: block;
+    }
+
+    .result-section.match {
+      background: var(--success-dim);
+      border: 1px solid rgba(0, 212, 170, 0.4);
+    }
+
+    .result-section.no-match {
+      background: var(--danger-dim);
+      border: 1px solid rgba(255, 107, 107, 0.4);
+    }
+
+    .result-section.error {
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px solid rgba(255, 193, 7, 0.4);
+    }
+
+    .result-icon {
+      font-size: 3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .result-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .result-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .loading.visible {
+      display: block;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-bar {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      background: var(--surface);
+      border-radius: 8px;
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Face Verify</h1>
+      <p class="subtitle">Upload your photo, take a selfie — we'll verify they match</p>
+    </header>
+
+    <div class="loading" id="loading">
+      <div class="loading-spinner"></div>
+      <p>Loading AI models…</p>
+    </div>
+
+    <div id="app" style="display: none;">
+      <div class="steps">
+        <div class="card">
+          <div class="card-title">1. Upload Reference Photo</div>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="photoInput" accept="image/*">
+            <div class="upload-icon">📷</div>
+            <p>Drop an image or click to browse</p>
+          </div>
+          <div class="preview-box" id="photoPreview">
+            <span style="color: var(--text-muted); font-size: 0.9rem;">No photo</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">2. Take Selfie</div>
+          <div class="preview-box" id="cameraPreview">
+            <video id="video" autoplay playsinline muted style="display: none;"></video>
+            <canvas id="selfieCanvas" style="display: none;"></canvas>
+            <div id="cameraPlaceholder" class="camera-placeholder">
+              <span style="color: var(--text-muted); font-size: 0.9rem;">Start camera first</span>
+            </div>
+            <div id="cameraDenied" class="camera-denied" style="display: none;">
+              <div class="camera-denied-icon">📷</div>
+              <p class="camera-denied-title">Camera not allowed</p>
+              <p class="camera-denied-desc" id="cameraDeniedDesc">Click "Try again" to request camera access.</p>
+              <button class="btn btn-primary" id="allowCameraBtn">Try again</button>
+            </div>
+          </div>
+          <div class="camera-controls">
+            <button class="btn btn-secondary" id="startCamera">Start Camera</button>
+            <button class="btn btn-primary" id="captureBtn" disabled>Capture Selfie</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center;">
+        <button class="btn btn-primary" id="verifyBtn" disabled style="padding: 0.85rem 2rem; font-size: 1rem;">
+          Verify Identity
+        </button>
+      </div>
+
+      <div class="result-section" id="resultSection">
+        <div class="result-icon" id="resultIcon"></div>
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-desc" id="resultDesc"></div>
+      </div>
+
+      <div class="status-bar" id="statusBar">Ready</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
